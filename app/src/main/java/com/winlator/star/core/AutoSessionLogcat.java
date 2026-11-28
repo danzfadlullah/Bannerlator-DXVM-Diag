@@ -4,8 +4,10 @@ import android.content.Context;
 import android.util.Log;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 
 /**
  * Diagnostic build feature: record the whole game session's own-process logcat
@@ -27,8 +29,11 @@ public final class AutoSessionLogcat {
         try {
             File dir = LogLocation.resolveLogDir(context);
             output = new File(dir, "autolog_" + LogcatCapture.timestamp() + ".log");
-            String cmd = "logcat -v threadtime --pid=" + android.os.Process.myPid()
-                    + " -f " + output.getAbsolutePath();
+            String[] cmd = new String[]{
+                    "logcat", "-v", "threadtime",
+                    "--pid=" + android.os.Process.myPid(),
+                    "-f", output.getAbsolutePath()
+            };
             process = Runtime.getRuntime().exec(cmd);
             Log.i(TAG, "auto logcat started: " + output.getAbsolutePath());
         } catch (Exception e) {
@@ -42,18 +47,29 @@ public final class AutoSessionLogcat {
         process = null;
         output = null;
         if (p == null) return;
+        // Log this BEFORE killing logcat so the line itself lands in the file.
+        Log.i(TAG, "auto logcat stopping");
         p.destroy();
+        try {
+            p.waitFor();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         if (out != null && out.isFile()) {
-            try {
-                StringBuilder sb = new StringBuilder();
-                try (BufferedReader r = new BufferedReader(new FileReader(out))) {
-                    String line;
-                    while ((line = r.readLine()) != null) sb.append(LogcatCapture.redact(line)).append('\n');
+            File tmp = new File(out.getAbsolutePath() + ".tmp");
+            try (BufferedReader r = new BufferedReader(new FileReader(out));
+                 BufferedWriter w = new BufferedWriter(new FileWriter(tmp))) {
+                String line;
+                while ((line = r.readLine()) != null) {
+                    w.write(LogcatCapture.redact(line));
+                    w.write('\n');
                 }
-                sb.append("=== end of auto logcat ===\n");
-                FileUtils.writeString(out, sb.toString());
+                w.write("=== end of auto logcat ===\n");
             } catch (Exception e) {
                 Log.w(TAG, "auto logcat finalize failed", e);
+            }
+            if (tmp.isFile() && !tmp.renameTo(out)) {
+                Log.w(TAG, "auto logcat rename failed: " + tmp.getAbsolutePath());
             }
         }
         Log.i(TAG, "auto logcat stopped");
