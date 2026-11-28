@@ -2223,6 +2223,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // Stamp the launch time up front: the HUD wrapper-log resolver (P3) only trusts a DXVK/VKD3D
         // log written THIS session, so a previous game's stale log in a shared dir can never leak in.
         sessionStartMs = System.currentTimeMillis();
+        com.winlator.star.core.AutoSessionLogcat.start(this);
         AppUtils.hideSystemUI(this);
         AppUtils.keepScreenOn(this);
                
@@ -8024,6 +8025,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         sessionInForeground = false;
+        com.winlator.star.core.AutoSessionLogcat.stop();
         if (accountGameSessionCounted) {
             accountGameSessionCounted = false;
             com.winlator.star.store.SteamAccountStore.INSTANCE.gameSessionClosed();
