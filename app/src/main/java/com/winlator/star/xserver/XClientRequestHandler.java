@@ -514,6 +514,7 @@ public class XClientRequestHandler implements RequestHandler {
                     }
                     break;
                 default:
+                    Log.e("XReq", "extension opcode=" + opcode + " requestData=" + client.getRequestData());
                     Extension extension = opcode < 0 ? client.xServer.extensions.get(opcode) : null;
                     if (extension != null) extension.handleRequest(client, inputStream, outputStream);
                     else unsupportedRequest(client, opcode);
