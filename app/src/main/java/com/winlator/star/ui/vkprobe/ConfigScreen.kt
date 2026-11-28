@@ -35,11 +35,12 @@ fun ConfigScreen() {
     val context = LocalContext.current
     val manager = remember(context) { WrapperManager(context) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) manager.importWrapper(uri, "DXVM Diag wrapper")
+        if (uri != null) lastImportedId = manager.importWrapper(uri, "DXVM Diag wrapper")
     }
     var autoLog by remember { mutableStateOf(true) }
     var callLog by remember { mutableStateOf(true) }
     var dark by remember { mutableStateOf(true) }
+    var lastImportedId by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -70,8 +71,9 @@ fun ConfigScreen() {
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(containerColor = VkProbeColors.Red),
                 ) { Text("＋ Add / Import", fontSize = 11.sp) }
-                OutlinedButton(onClick = { manager.deleteImported("dxvm") }) { Text("＋") }
-                OutlinedButton(onClick = { manager.deleteImported("original") }) { Text("－") }
+                OutlinedButton(onClick = { lastImportedId?.let { manager.deleteImported(it); lastImportedId = null } }) {
+                    Text("－ Remove imported", fontSize = 10.sp)
+                }
             }
         }
 
