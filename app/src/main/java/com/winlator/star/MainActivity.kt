@@ -87,6 +87,7 @@ import com.winlator.star.store.SteamMainActivity
 import com.winlator.star.ui.AccountUiBus
 import com.winlator.star.ui.AppDrawerContent
 import com.winlator.star.ui.AppNavGraph
+import com.winlator.star.ui.vkprobe.VkProbeRoot
 import com.winlator.star.ui.AppTopBar
 import com.winlator.star.ui.DeckDialogBars
 import com.winlator.star.ui.DeckDialogScaled
@@ -269,23 +270,7 @@ class MainActivity : AppCompatActivity() {
                 val showProceed by splashViewModel.showProceed.collectAsState()
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    AppShell(
-                        startRoute = startRoute,
-                        pendingRoute = pendingRoute.value,
-                        onPendingRouteConsumed = { pendingRoute.value = null },
-                        showAllFilesDialog = showAllFilesDialog.value,
-                        showAboutDialog = showAboutDialog.value,
-                        onDismissAllFilesDialog = { showAllFilesDialog.value = false },
-                        onConfirmAllFilesDialog = {
-                            showAllFilesDialog.value = false
-                            val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
-                            intent.data = Uri.parse("package:$packageName")
-                            startActivity(intent)
-                        },
-                        onDismissAboutDialog = { showAboutDialog.value = false },
-                        onAboutRequested = { showAboutDialog.value = true },
-                        onLaunchStore = { screen -> launchStore(screen) },
-                    )
+                    VkProbeRoot(startRoute = startRoute, pendingRoute = pendingRoute.value)
 
                     // Resume a mid-flight component installer (Phase 3b) after the app restarts.
                     // On completion/discard it routes back to Games (via pendingRoute, same one-shot
