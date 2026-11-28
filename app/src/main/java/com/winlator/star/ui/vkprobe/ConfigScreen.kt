@@ -34,13 +34,13 @@ import com.winlator.star.contents.WrapperManager
 fun ConfigScreen() {
     val context = LocalContext.current
     val manager = remember(context) { WrapperManager(context) }
+    var lastImportedId by remember { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) lastImportedId = manager.importWrapper(uri, "DXVM Diag wrapper")
     }
     var autoLog by remember { mutableStateOf(true) }
     var callLog by remember { mutableStateOf(true) }
     var dark by remember { mutableStateOf(true) }
-    var lastImportedId by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
