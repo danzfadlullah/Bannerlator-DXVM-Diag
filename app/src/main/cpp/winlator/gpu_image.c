@@ -74,14 +74,17 @@ JNIEXPORT jlong JNICALL
 Java_com_winlator_star_renderer_GPUImage_hardwareBufferFromSocket(JNIEnv *env, jclass obj, jint fd) {
     AHardwareBuffer *ahb;
     uint8_t buf = 1;
+    LOGE("hardwareBufferFromSocket: entered fd=%d", fd);
     if (write(fd, &buf, 1) == -1) {
         LOGE("hardwareBufferFromSocket: write failed");
         return 0;
     }
+    LOGE("hardwareBufferFromSocket: ack written fd=%d", fd);
     if (AHardwareBuffer_recvHandleFromUnixSocket(fd, &ahb) != 0) {
         LOGE("hardwareBufferFromSocket: recvHandle failed");
         return 0;
     }
+    LOGE("hardwareBufferFromSocket: recvHandle ok fd=%d", fd);
     return (jlong)ahb;
 }
 
