@@ -176,6 +176,7 @@ public class DRI3Extension implements Extension {
         }
         else {
             Log.e("Dri3", "Unsupported modifier " + modifiers + "; no AHB import, no ACK");
+            XConnectorEpoll.closeFd(fd);
         }
     }
     
