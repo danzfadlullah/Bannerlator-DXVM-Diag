@@ -5923,6 +5923,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         eaRefusalHandler.removeCallbacks(eaRefusalWatchRunnable);
         if (exiting) return;
         exiting = true;
+        com.winlator.star.core.AutoSessionLogcat.stop();
         // Take the handheld's companion screen down at the START of the shutdown, not at onDestroy:
         // the save/upload phase below can run for many seconds, and the user should not be looking at
         // "playing on the TV" while the game is being shut down.
@@ -6224,6 +6225,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
      * way, so the next launch starts clean.
      */
     private void finishSession() {
+        com.winlator.star.core.AutoSessionLogcat.stop();
         Uri referrer = getReferrer();
         boolean startedByOtherApp = referrer != null
                 && "android-app".equals(referrer.getScheme())
