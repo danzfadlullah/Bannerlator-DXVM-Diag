@@ -47,15 +47,18 @@ object AioRunner {
         val container = ContainerManager(activity).getContainers().firstOrNull() ?: return emptyList()
         val dir = File(container.rootDir, RESULTS_DIR)
         if (!dir.isDirectory) return emptyList()
-        val csv = File(dir, "AIO-Graphics-Test_bench.csv")
-        val latest = File(dir, "AIO-Graphics-Test_bench_report_latest.txt")
-        val raw = if (csv.isFile) csv.readLines().getOrNull(2) ?: "" else if (latest.isFile) latest.readText() else ""
-        val parts = raw.split(',', '|', '=', ' ')
-        fun value(index: Int) = parts.getOrNull(index)?.trim()?.takeIf { it.isNotEmpty() } ?: "—"
-        return listOf(
-            AioResult("Vulkan", value(0), value(1), value(2), if (raw.isBlank()) "idle" else "pass"),
-            AioResult("D3D11", value(0), value(1), value(2), if (raw.isBlank()) "idle" else "pass"),
-            AioResult("D3D9", "—", "—", "—", if (raw.isBlank()) "idle" else "pass"),
-        )
+        val apis = listOf("vulkan", "gl", "dx12", "dx11", "dx10", "dx9", "dx8", "ddraw2d")
+        return apis.map { api ->
+            val file = File(dir, "AIO-Graphics-Test_bench_${api}.txt")
+            val line = if (file.isFile) file.readLines().firstOrNull { it.contains("|") } else null
+            val parts = line?.split('|')?.map { it.trim() } ?: emptyList()
+            AioResult(
+                backend = api.uppercase(),
+                avg = parts.getOrNull(0) ?: "—",
+                min = parts.getOrNull(1) ?: "—",
+                low1 = parts.getOrNull(3) ?: parts.getOrNull(2) ?: "—",
+                state = if (line == null) "idle" else "pass",
+            )
+        }
     }
 }
