@@ -136,7 +136,7 @@ public class DRI3Extension implements Extension {
     }
 
     private void pixmapFromBuffers(XClient client, XInputStream inputStream, XOutputStream outputStream) throws IOException, XRequestError {
-        Log.d("Dri3", "Received pixmap from buffers");
+        Log.e("Dri3", "Received pixmap from buffers");
         int pixmapId = inputStream.readInt();
         Log.d("Dri3", "Read pixmap id " + pixmapId);
         int windowId = inputStream.readInt();
@@ -155,7 +155,7 @@ public class DRI3Extension implements Extension {
         Log.d("Dri3", "Read depth " + depth);
         inputStream.skip(3);
         long modifiers = inputStream.readLong();
-        Log.d("Dri3", "Read modifiers " + modifiers);
+        Log.e("Dri3", "Read modifiers " + modifiers);
         
         Window window = client.xServer.windowManager.getWindow(windowId);
         if (window == null) throw new BadWindow(windowId);
@@ -163,16 +163,20 @@ public class DRI3Extension implements Extension {
         if (pixmap != null) throw new BadIdChoice(pixmapId);
         
         int fd = inputStream.getAncillaryFd();
+        Log.e("Dri3", "Ancillary fd " + fd);
         long size = (long)stride * height;
 
         if (modifiers == 1255) {
-            Log.d("Dri3", "Creating pixmap from AHardwareBuffer");
+            Log.e("Dri3", "Creating pixmap from AHardwareBuffer");
             pixmapFromHardwareBuffer(client, pixmapId, width, height, depth, fd);
         }
         else if (modifiers == 1274) {
-            Log.d("Dri3", "Creating pixmap from dmabuf filedescriptor"); 
+            Log.e("Dri3", "Creating pixmap from dmabuf filedescriptor"); 
             pixmapFromFd(client, pixmapId, width, height, stride, offset, depth, fd, size);
-        }    
+        }
+        else {
+            Log.e("Dri3", "Unsupported modifier " + modifiers + "; no AHB import, no ACK");
+        }
     }
     
     private void pixmapFromHardwareBuffer(XClient client, int pixmapId, short width, short height, byte depth, int fd) throws IOException, XRequestError {
