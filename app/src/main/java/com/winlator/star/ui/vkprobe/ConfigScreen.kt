@@ -72,8 +72,8 @@ fun ConfigScreen() {
         wines.clear()
         wines.addAll(context.resources.getStringArray(R.array.wine_entries))
         val cm = ContentsManager(context)
-        for (p in cm.getProfiles(ContentProfile.ContentType.CONTENT_TYPE_WINE)) wines.add(ContentsManager.getEntryName(p))
-        for (p in cm.getProfiles(ContentProfile.ContentType.CONTENT_TYPE_PROTON)) wines.add(ContentsManager.getEntryName(p))
+        for (p in (cm.getProfiles(ContentProfile.ContentType.CONTENT_TYPE_WINE) ?: emptyList())) wines.add(ContentsManager.getEntryName(p))
+        for (p in (cm.getProfiles(ContentProfile.ContentType.CONTENT_TYPE_PROTON) ?: emptyList())) wines.add(ContentsManager.getEntryName(p))
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
