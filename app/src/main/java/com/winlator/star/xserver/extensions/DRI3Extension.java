@@ -164,6 +164,8 @@ public class DRI3Extension implements Extension {
         
         int fd = inputStream.getAncillaryFd();
         long size = (long)stride * height;
+        Log.e("Dri3", "modifiers=" + modifiers + " fd=" + fd + " size=" + size +
+                " wire=" + width + "x" + height);
 
         if (modifiers == 1255) {
             Log.d("Dri3", "Creating pixmap from AHardwareBuffer");
@@ -183,6 +185,8 @@ public class DRI3Extension implements Extension {
             // present the AHB directly instead of compositing a blank CPU buffer (-> black).
             // ERL bug report #6: use the buffer's real height (from AHardwareBuffer_describe),
             // mirroring how width already uses getStride() rather than the wire value.
+            Log.e("Dri3", "drawable size=" + gpuImage.getStride() + "x" + gpuImage.getHeight() +
+                    " ptr=" + gpuImage.getHardwareBufferPtr());
             Drawable drawable = client.xServer.drawableManager.createDrawable(pixmapId, gpuImage.getStride(), gpuImage.getHeight(), depth);
             drawable.setTexture(gpuImage);
             drawable.setDirectScanout(true);
