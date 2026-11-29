@@ -10,6 +10,7 @@
 #include <GLES2/gl2ext.h>
 #include <jni.h>
 #include <unistd.h>
+#include <errno.h>
 
 #define LOG_TAG "GPUImage"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
@@ -78,7 +79,11 @@ Java_com_winlator_star_renderer_GPUImage_hardwareBufferFromSocket(JNIEnv *env, j
         LOGE("hardwareBufferFromSocket: write failed");
         return 0;
     }
-    if (AHardwareBuffer_recvHandleFromUnixSocket(fd, &ahb) != 0) {
+    errno = 0;
+    int recv_rc = AHardwareBuffer_recvHandleFromUnixSocket(fd, &ahb);
+    LOGE("hardwareBufferFromSocket: fd=%d recv=%d errno=%d ptr=%p",
+         fd, recv_rc, errno, (void*)ahb);
+    if (recv_rc != 0) {
         LOGE("hardwareBufferFromSocket: recvHandle failed");
         return 0;
     }
