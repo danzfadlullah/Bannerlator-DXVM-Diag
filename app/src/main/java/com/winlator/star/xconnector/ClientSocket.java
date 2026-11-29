@@ -25,7 +25,9 @@ public class ClientSocket {
     }
 
     public int getAncillaryFd() {
-        return hasAncillaryFds() ? ancillaryFds.poll() : -1;
+        int fd = hasAncillaryFds() ? ancillaryFds.poll() : -1;
+        Log.e("AhbFd", "getAncillaryFd -> " + fd + " queued=" + ancillaryFds.size());
+        return fd;
     }
 
     @Keep
